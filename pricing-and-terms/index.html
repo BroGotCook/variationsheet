@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VariationSheet — Pricing, Terms, Privacy &amp; Refund Policy</title>
+    <style>
+      :root {
+        --bg: #f3f6fb;
+        --surface: #ffffff;
+        --ink: #131926;
+        --muted: #526071;
+        --border: #dfe4ec;
+        --brand: #0f52ba;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+      }
+      .topbar {
+        background: #fff;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 20px;
+      }
+      .topbar-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        text-decoration: none;
+        color: var(--ink);
+      }
+      .mark {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--brand);
+        color: #fff;
+        display: inline-grid;
+        place-items: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 28px auto 48px;
+        padding: 0 16px;
+        display: grid;
+        gap: 20px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.7rem;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin: 0 0 8px;
+        font-size: 1.15rem;
+      }
+      p {
+        margin: 0 0 10px;
+        color: #263142;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .plans {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+      }
+      .card.pro {
+        border-color: var(--brand);
+      }
+      .price {
+        font-size: 1.65rem;
+        font-weight: 800;
+        margin: 6px 0 10px;
+      }
+      ul {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 6px;
+        font-size: 0.92rem;
+      }
+      nav.links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.88rem;
+      }
+      nav.links a {
+        color: var(--brand);
+        text-decoration: none;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="../"
+          ><span class="mark">VS</span><span>VariationSheet</span></a
+        >
+        <nav class="links">
+          <a href="#pricing">Pricing</a>
+          <a href="#terms">Terms</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#refunds">Refunds</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section id="pricing">
+        <h1>VariationSheet Pricing</h1>
+        <p class="muted">
+          Variation order and extra-work calculators built for small trade
+          subcontractors. Operated by Solemn Private Sole Proprietorship
+          (Nigeria).
+        </p>
+        <div class="plans" style="margin-top: 14px">
+          <div class="card">
+            <h2>Free Calculator</h2>
+            <div class="price">$0 / €0</div>
+            <ul>
+              <li>Instant US Letter, EU A4, and Time &amp; Cost calculators</li>
+              <li>No account or login required</li>
+              <li>Tax/VAT calculated on extra work only</li>
+              <li>Unwatermarked 1-page PDF print export</li>
+            </ul>
+          </div>
+          <div class="card pro">
+            <h2>VariationSheet Pro</h2>
+            <div class="price">
+              $19/mo
+              <span class="muted" style="font-size: 0.95rem; font-weight: 600"
+                >or €19/mo</span
+              >
+            </div>
+            <ul>
+              <li>Cloud account syncing across phone and desktop</li>
+              <li>Saved variation order history and reusable trade items</li>
+              <li>
+                Shareable single-use client approval links with UTC timestamp
+              </li>
+              <li>Cancel anytime before your next billing date</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="terms">
+        <h2>Terms of Service</h2>
+        <p>
+          VariationSheet provides calculation, document formatting, and optional
+          cloud record storage for construction variation orders and schedule
+          extensions. You are responsible for reviewing tax rates, contract
+          wording, and totals before issuing documents to clients.
+        </p>
+        <p>
+          Paid subscriptions are billed monthly through Paddle as our Merchant
+          of Record and renew automatically until canceled.
+        </p>
+      </section>
+
+      <section class="card" id="privacy">
+        <h2>Privacy Policy</h2>
+        <p>
+          The free calculators store entries locally inside your own browser
+          storage. If you create an optional Pro cloud account, your email
+          address, saved variation orders, trade items, and client approval
+          timestamps are stored in Supabase with row-level access controls
+          restricted to your account.
+        </p>
+        <p>
+          Payment details are processed directly by Paddle; VariationSheet does
+          not store card numbers.
+        </p>
+      </section>
+
+      <section class="card" id="refunds">
+        <h2>Refund Policy &amp; Support</h2>
+        <p>
+          You may cancel your monthly Pro subscription at any time to stop
+          future charges. If you are billed in error or request a refund within
+          14 days of your initial charge, contact support with your account
+          email and Paddle receipt number.
+        </p>
+        <p>Support email: <strong>enoo4real@gmail.com</strong></p>
+      </section>
+    </main>
+  </body>
+</html>
