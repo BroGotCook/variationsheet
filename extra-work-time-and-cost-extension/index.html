@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Extra Work Time &amp; Cost Extension Calculator (No Login)</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --ink: #131926;
+      --muted: #526071;
+      --border: #dfe4ec;
+      --brand: #0f52ba;
+      --accent-bg: #eef4ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #eef3fa 0%, var(--bg) 220px, var(--bg) 100%);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+    .topbar {
+      background: rgba(255, 255, 255, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+    .mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: var(--brand); color: #fff;
+      display: inline-grid; place-items: center; font-size: 0.78rem; font-weight: 800;
+    }
+    .badge {
+      font-size: 0.76rem; font-weight: 600; color: var(--brand);
+      background: #e8f0fe; padding: 4px 10px; border-radius: 999px;
+    }
+    .wrap { max-width: 1120px; margin: 22px auto 36px; padding: 0 16px; }
+    h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+    @media (min-width: 860px) { .grid { grid-template-columns: 1fr 1.05fr; align-items: start; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .fields { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .full { grid-column: 1 / -1; }
+    label { display: grid; gap: 4px; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+    input, select {
+      width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px;
+      font: inherit; font-size: 0.9rem; color: var(--ink); background: #fff;
+    }
+    input:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .items { margin-top: 14px; display: grid; gap: 8px; }
+    .item-row { display: grid; grid-template-columns: 1.8fr 0.65fr 0.85fr auto; gap: 6px; align-items: center; }
+    .btn {
+      font: inherit; font-size: 0.85rem; font-weight: 600; padding: 8px 13px;
+      border-radius: 9px; border: 1px solid #cbd5e1; background: #fff; color: var(--ink); cursor: pointer;
+    }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 12px; }
+    .sheet-head h2 { margin: 0; font-size: 1.15rem; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    .impact-pair {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0;
+    }
+    .impact-box {
+      background: var(--accent-bg); border: 1px solid #cdddfb; border-radius: 10px; padding: 10px 12px;
+    }
+    .impact-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--brand); }
+    .impact-val { font-size: 1.05rem; font-weight: 800; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.86rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 7px 6px; text-align: left; }
+    th.num, td.num { text-align: right; white-space: nowrap; }
+    .totals { margin-left: auto; max-width: 320px; display: grid; gap: 5px; font-size: 0.88rem; }
+    .tot-row { display: flex; justify-content: space-between; gap: 12px; }
+    .tot-row.strong { font-weight: 700; font-size: 0.96rem; border-top: 1.5px solid var(--ink); padding-top: 6px; margin-top: 3px; }
+    .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 26px; break-inside: avoid; }
+    .sig-line { border-top: 1px solid var(--ink); padding-top: 5px; font-size: 0.78rem; color: var(--muted); }
+    .history { margin-top: 18px; }
+    .hist-list { display: grid; gap: 6px; margin-top: 8px; }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 9px; font-size: 0.84rem;
+    }
+    .hist-load { border: none; background: transparent; padding: 0; font: inherit; font-weight: 600; color: var(--brand); cursor: pointer; text-align: left; }
+    @page { size: portrait; margin: 12mm; }
+    @media print {
+      body { background: #fff; }
+      .topbar, .no-print, .history { display: none !important; }
+      .wrap { margin: 0; padding: 0; max-width: none; }
+      .grid { display: block; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="mark">VS</span><span>VariationSheet</span></div>
+      <span class="badge">Free Time &amp; Cost Sheet · No login</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="no-print">
+      <h1>Extra Work Time &amp; Cost Extension Calculator</h1>
+      <p class="sub">Show both the added cost (taxed on extras only) and the pushed completion date side by side before starting extra work.</p>
+    </div>
+
+    <div class="grid">
+      <section class="card no-print" aria-label="Time and cost inputs">
+        <div class="fields">
+          <label>Business name<input id="biz" type="text" placeholder="Harborline Electrical LLC" /></label>
+          <label>Currency
+            <select id="curr">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </label>
+          <label>Extension code<input id="code" type="text" value="EOT-001" /></label>
+          <label>Tax / VAT on extras (%)<input id="tax" type="number" step="0.01" min="0" value="8.25" /></label>
+          <label>Issue date (UTC)<input id="issue" type="date" /></label>
+          <label>Original finish date<input id="origDate" type="date" /></label>
+          <label>Added calendar days<input id="extDays" type="number" step="1" min="0" value="3" /></label>
+          <label>Original contract amount<input id="origAmt" type="number" step="0.01" min="0" value="6200.00" /></label>
+          <label>Client / GC name<input id="client" type="text" placeholder="Hannah Brooks" /></label>
+          <label>Site address<input id="site" type="text" placeholder="412 Oakwood Ave, Unit B" /></label>
+        </div>
+
+        <div class="items" id="itemEditor"></div>
+        <div class="actions">
+          <button type="button" class="btn" id="addRow">+ Add line item</button>
+          <button type="button" class="btn" id="saveNext">Save &amp; Next EOT</button>
+          <button type="button" class="btn btn-primary" id="printBtn">Print / Save 1-Page PDF</button>
+        </div>
+        <p class="muted" id="note" style="margin:10px 0 0;"></p>
+      </section>
+
+      <section class="card" aria-label="Time and cost extension preview">
+        <div class="sheet-head">
+          <div>
+            <h2 id="pBiz">Business Name</h2>
+            <div class="muted" id="pSite">Site address</div>
+          </div>
+          <div style="text-align:right">
+            <div class="muted" style="font-weight:700;letter-spacing:0.04em;">TIME &amp; COST EXTENSION</div>
+            <div id="pCode" style="font-weight:800;font-size:1.05rem;">EOT-001</div>
+          </div>
+        </div>
+
+        <div class="fields" style="font-size:0.84rem;margin-bottom:6px;">
+          <div><span class="muted">Prepared for</span><div id="pClient" style="font-weight:600;">—</div></div>
+          <div style="text-align:right"><span class="muted">Issued (UTC)</span><div id="pIssue" style="font-weight:600;">—</div></div>
+        </div>
+
+        <div class="impact-pair">
+          <div class="impact-box">
+            <div class="impact-label">Added Cost (incl. tax)</div>
+            <div class="impact-val" id="pAddedCost">$0.00</div>
+            <div class="muted" id="pRevisedBrief">Revised: $0.00</div>
+          </div>
+          <div class="impact-box">
+            <div class="impact-label">Schedule Extension</div>
+            <div class="impact-val" id="pExtDays">+3 calendar days</div>
+            <div class="muted" id="pFinishShift">—</div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr><th>Extra work description</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">Total</th></tr>
+          </thead>
+          <tbody id="pRows"></tbody>
+        </table>
+
+        <div class="totals" id="pTotals"></div>
+
+        <div class="sigs">
+          <div class="sig-line">Subcontractor signature &amp; date</div>
+          <div class="sig-line">Client / GC approval signature &amp; date</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card history no-print">
+      <div style="font-weight:700;font-size:0.9rem;">Saved Extensions (this browser)</div>
+      <div class="hist-list" id="histList"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const PROFILE_KEY = "vs_eot_profile_v1";
+      const HISTORY_KEY = "vs_eot_history_v1";
+      const $ = (id) => document.getElementById(id);
+
+      const el = {
+        biz: $("biz"), curr: $("curr"), code: $("code"), tax: $("tax"),
+        issue: $("issue"), origDate: $("origDate"), extDays: $("extDays"),
+        origAmt: $("origAmt"), client: $("client"), site: $("site"),
+        itemEditor: $("itemEditor"), addRow: $("addRow"), saveNext: $("saveNext"),
+        printBtn: $("printBtn"), note: $("note"), pBiz: $("pBiz"), pSite: $("pSite"),
+        pCode: $("pCode"), pClient: $("pClient"), pIssue: $("pIssue"),
+        pAddedCost: $("pAddedCost"), pRevisedBrief: $("pRevisedBrief"),
+        pExtDays: $("pExtDays"), pFinishShift: $("pFinishShift"),
+        pRows: $("pRows"), pTotals: $("pTotals"), histList: $("histList")
+      };
+
+      const toCents = (v) => Math.round((Math.max(0, Number(v) || 0) + Number.EPSILON) * 100);
+      function fmtMoney(cents) {
+        const isEur = el.curr.value === "EUR";
+        const sym = isEur ? "€" : "$";
+        const loc = isEur ? "en-IE" : "en-US";
+        return sym + (cents / 100).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function utcIso(offsetDays = 0) {
+        const now = new Date();
+        return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offsetDays)).toISOString().slice(0, 10);
+      }
+
+      function addDaysUtc(iso, days) {
+        const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return "";
+        return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Math.max(0, Math.floor(Number(days) || 0)))).toISOString().slice(0, 10);
+      }
+
+      function fmtDate(iso) {
+        const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return "—";
+        return el.curr.value === "EUR" ? `${m[3]}/${m[2]}/${m[1]}` : `${m[2]}/${m[3]}/${m[1]}`;
+      }
+
+      function bumpCode(code) {
+        const s = String(code || "EOT-001").trim();
+        const m = s.match(/^(.*?)(\d+)$/);
+        if (!m) return `${s}-2`;
+        return `${m[1]}${String(Number(m[2]) + 1).padStart(m[2].length, "0")}`;
+      }
+
+      function readJson(k, fb) {
+        try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? fb; } catch { return fb; }
+      }
+      function writeJson(k, v) {
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
+      }
+
+      const prof = readJson(PROFILE_KEY, {});
+      el.biz.value = typeof prof.businessName === "string" ? prof.businessName : "";
+      el.curr.value = prof.currency === "EUR" ? "EUR" : "USD";
+      el.tax.value = prof.taxRate !== undefined ? String(prof.taxRate) : "8.25";
+      el.issue.value = utcIso(0);
+      el.origDate.value = utcIso(11);
+
+      let items = [{ description: "Relocate sub-panel feed and re-test circuits", qty: "3.5", unitPrice: "95.00" }];
+
+      function saveProfile() {
+        writeJson(PROFILE_KEY, { businessName: el.biz.value.trim(), currency: el.curr.value, taxRate: el.tax.value });
+      }
+
+      function renderEditor() {
+        el.itemEditor.replaceChildren();
+        items.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "item-row";
+
+          const d = document.createElement("input");
+          d.type = "text"; d.placeholder = "Extra work description"; d.value = it.description;
+          d.addEventListener("input", () => { items[idx].description = d.value; renderPreview(); });
+
+          const q = document.createElement("input");
+          q.type = "number"; q.step = "any"; q.min = "0"; q.value = it.qty;
+          q.addEventListener("input", () => { items[idx].qty = q.value; renderPreview(); });
+
+          const u = document.createElement("input");
+          u.type = "number"; u.step = "0.01"; u.min = "0"; u.value = it.unitPrice;
+          u.addEventListener("input", () => { items[idx].unitPrice = u.value; renderPreview(); });
+
+          const rm = document.createElement("button");
+          rm.type = "button"; rm.className = "btn"; rm.textContent = "Remove";
+          rm.addEventListener("click", () => {
+            items.splice(idx, 1);
+            if (!items.length) items.push({ description: "", qty: "1", unitPrice: "0.00" });
+            renderEditor(); renderPreview();
+          });
+
+          row.append(d, q, u, rm);
+          el.itemEditor.appendChild(row);
+        });
+      }
+
+      function renderPreview() {
+        el.pBiz.textContent = el.biz.value.trim() || "Business Name";
+        el.pSite.textContent = el.site.value.trim() || "—";
+        el.pCode.textContent = el.code.value.trim() || "EOT-001";
+        el.pClient.textContent = el.client.value.trim() || "—";
+        el.pIssue.textContent = fmtDate(el.issue.value);
+
+        const days = Math.max(0, Math.floor(Number(el.extDays.value) || 0));
+        const newFinish = addDaysUtc(el.origDate.value, days);
+        el.pExtDays.textContent = `+${days} calendar ${days === 1 ? "day" : "days"}`;
+        el.pFinishShift.textContent = `${fmtDate(el.origDate.value)} → ${fmtDate(newFinish)}`;
+
+        el.pRows.replaceChildren();
+        let extrasCents = 0;
+        items.forEach((it) => {
+          const desc = String(it.description || "").trim();
+          const qty = Math.max(0, Number(it.qty) || 0);
+          const unitCents = toCents(it.unitPrice);
+          if (!desc && unitCents === 0) return;
+          const lineCents = Math.floor(qty * unitCents + 0.5);
+          extrasCents += lineCents;
+
+          const tr = document.createElement("tr");
+          const c1 = document.createElement("td"); c1.textContent = desc || "Extra work";
+          const c2 = document.createElement("td"); c2.className = "num"; c2.textContent = String(qty);
+          const c3 = document.createElement("td"); c3.className = "num"; c3.textContent = fmtMoney(unitCents);
+          const c4 = document.createElement("td"); c4.className = "num"; c4.textContent = fmtMoney(lineCents);
+          tr.append(c1, c2, c3, c4);
+          el.pRows.appendChild(tr);
+        });
+
+        const origCents = toCents(el.origAmt.value);
+        const taxRate = Math.max(0, Number(el.tax.value) || 0);
+        const taxCents = Math.floor((extrasCents * taxRate) / 100 + 0.5);
+        const addedTotal = extrasCents + taxCents;
+        const revised = origCents + addedTotal;
+
+        el.pAddedCost.textContent = fmtMoney(addedTotal);
+        el.pRevisedBrief.textContent = `Revised: ${fmtMoney(revised)}`;
+
+        el.pTotals.replaceChildren();
+        [
+          ["Original contract", fmtMoney(origCents), false],
+          ["Extra work subtotal", fmtMoney(extrasCents), false],
+          [`Tax / VAT on extras (${taxRate}%)`, fmtMoney(taxCents), false],
+          ["Total added cost", fmtMoney(addedTotal), true],
+          ["Revised contract total", fmtMoney(revised), true]
+        ].forEach(([label, val, bold]) => {
+          const r = document.createElement("div");
+          r.className = bold ? "tot-row strong" : "tot-row";
+          const s1 = document.createElement("span"); s1.textContent = label;
+          const s2 = document.createElement("span"); s2.textContent = val;
+          r.append(s1, s2);
+          el.pTotals.appendChild(r);
+        });
+      }
+
+      function renderHistory() {
+        const list = readJson(HISTORY_KEY, []);
+        el.histList.replaceChildren();
+        if (!Array.isArray(list) || !list.length) {
+          const empty = document.createElement("div");
+          empty.className = "muted";
+          empty.textContent = "No saved extensions yet.";
+          el.histList.appendChild(empty);
+          return;
+        }
+        list.forEach((entry, idx) => {
+          const row = document.createElement("div");
+          row.className = "hist-item";
+          const load = document.createElement("button");
+          load.type = "button"; load.className = "hist-load";
+          load.textContent = `${entry.code} · +${entry.extensionDays}d · ${entry.clientName || "Client"}`;
+          load.addEventListener("click", () => {
+            el.code.value = entry.code;
+            el.curr.value = entry.currency || "USD";
+            el.issue.value = entry.issueDate;
+            el.origDate.value = entry.originalFinishDate;
+            el.extDays.value = entry.extensionDays;
+            el.biz.value = entry.businessName;
+            el.tax.value = entry.taxRate;
+            el.client.value = entry.clientName;
+            el.site.value = entry.siteAddress;
+            el.origAmt.value = entry.originalContract;
+            items = entry.items.map((x) => ({ ...x }));
+            renderEditor(); renderPreview();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+          const del = document.createElement("button");
+          del.type = "button"; del.className = "btn"; del.textContent = "Delete";
+          del.addEventListener("click", () => {
+            const cur = readJson(HISTORY_KEY, []);
+            cur.splice(idx, 1);
+            writeJson(HISTORY_KEY, cur);
+            renderHistory();
+          });
+          row.append(load, del);
+          el.histList.appendChild(row);
+        });
+      }
+
+      [el.biz, el.curr, el.code, el.tax, el.issue, el.origDate, el.extDays, el.origAmt, el.client, el.site].forEach((inp) => {
+        inp.addEventListener("input", () => { saveProfile(); renderPreview(); });
+        inp.addEventListener("change", () => { saveProfile(); renderPreview(); });
+      });
+
+      el.addRow.addEventListener("click", () => {
+        items.push({ description: "", qty: "1", unitPrice: "0.00" });
+        renderEditor(); renderPreview();
+      });
+
+      el.saveNext.addEventListener("click", () => {
+        const entry = {
+          code: el.code.value.trim() || "EOT-001",
+          currency: el.curr.value,
+          issueDate: el.issue.value,
+          originalFinishDate: el.origDate.value,
+          extensionDays: el.extDays.value,
+          businessName: el.biz.value.trim(),
+          taxRate: el.tax.value,
+          clientName: el.client.value.trim(),
+          siteAddress: el.site.value.trim(),
+          originalContract: el.origAmt.value,
+          items: items.map((x) => ({ description: x.description, qty: x.qty, unitPrice: x.unitPrice }))
+        };
+        const cur = readJson(HISTORY_KEY, []);
+        const list = Array.isArray(cur) ? cur : [];
+        const matchIdx = list.findIndex((x) => x && x.code === entry.code);
+        if (matchIdx >= 0) list[matchIdx] = entry;
+        else list.unshift(entry);
+        writeJson(HISTORY_KEY, list);
+        const used = new Set(list.map((x) => x.code));
+        let next = bumpCode(entry.code);
+        while (used.has(next)) next = bumpCode(next);
+        el.code.value = next;
+        el.note.textContent = `Saved ${entry.code}. Ready for ${next}.`;
+        renderHistory(); renderPreview();
+      });
+
+      el.printBtn.addEventListener("click", () => window.print());
+
+      renderEditor();
+      renderPreview();
+      renderHistory();
+    })();
+  </script>
+  <script src="./cloud.js" defer></script>
+  <script src="./polish.js" defer></script>
+</body>
+</html>
