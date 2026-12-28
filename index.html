@@ -1567,6 +1567,227 @@
             },
           ],
         });
+        const PROFILE_KEY = "variationsheet_profile_v1";
+        const profileFields = {
+          businessName: document.getElementById("businessName"),
+          defaultTaxRate: document.getElementById("taxRate"),
+          defaultCurrency: document.getElementById("currency"),
+        };
+
+        function loadProfile() {
+          try {
+            const saved = JSON.parse(
+              localStorage.getItem(PROFILE_KEY) || "null",
+            );
+            if (!saved || typeof saved !== "object") return;
+            if (
+              profileFields.businessName &&
+              typeof saved.businessName === "string"
+            ) {
+              profileFields.businessName.value = saved.businessName;
+            }
+            if (
+              profileFields.defaultTaxRate &&
+              typeof saved.defaultTaxRate === "string"
+            ) {
+              profileFields.defaultTaxRate.value = saved.defaultTaxRate;
+            }
+            if (
+              profileFields.defaultCurrency &&
+              (saved.defaultCurrency === "USD" ||
+                saved.defaultCurrency === "EUR")
+            ) {
+              profileFields.defaultCurrency.value = saved.defaultCurrency;
+            }
+          } catch {}
+        }
+
+        function saveProfile() {
+          try {
+            localStorage.setItem(
+              PROFILE_KEY,
+              JSON.stringify({
+                businessName: profileFields.businessName
+                  ? profileFields.businessName.value
+                  : "",
+                defaultTaxRate: profileFields.defaultTaxRate
+                  ? profileFields.defaultTaxRate.value
+                  : "0",
+                defaultCurrency: profileFields.defaultCurrency
+                  ? profileFields.defaultCurrency.value
+                  : "USD",
+              }),
+            );
+          } catch {}
+        }
+
+        loadProfile();
+        Object.values(profileFields).forEach((el) => {
+          if (!el) return;
+          el.addEventListener("input", saveProfile);
+          el.addEventListener("change", saveProfile);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+          el.dispatchEvent(new Event("change", { bubbles: true }));
+        });
+        const HISTORY_KEY = "variationsheet_history_v1";
+
+        function bumpCode(code) {
+          const clean = String(code || "VO-001").trim();
+          const match = clean.match(/^(.*?)(\d+)$/);
+          if (!match) return clean ? `${clean}-002` : "VO-002";
+          const next = String(Number(match[2]) + 1).padStart(
+            match[2].length,
+            "0",
+          );
+          return `${match[1]}${next}`;
+        }
+
+        function loadHistory() {
+          try {
+            const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+            return Array.isArray(raw) ? raw : [];
+          } catch {
+            return [];
+          }
+        }
+
+        function persistHistory(items) {
+          try {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+          } catch {}
+        }
+
+        function findField(ids) {
+          for (const id of ids) {
+            const node = document.getElementById(id);
+            if (node) return node;
+          }
+          return null;
+        }
+
+        const codeInput = findField([
+          "voCode",
+          "orderCode",
+          "changeOrderCode",
+          "code",
+        ]);
+        const dateInput = findField(["issueDate", "date"]);
+        const clientInput = findField(["clientName", "client"]);
+        const printBtn = Array.from(document.querySelectorAll("button")).find(
+          (b) => /print|pdf/i.test(b.textContent || ""),
+        );
+
+        const historyBox = document.createElement("section");
+        historyBox.setAttribute("aria-label", "Saved History");
+        historyBox.style.cssText =
+          "max-width:1120px;margin:16px auto 32px;padding:14px 16px;border:1px solid #dfe3ea;border-radius:10px;background:#fff;";
+        const historyTitle = document.createElement("h3");
+        historyTitle.textContent = "Saved History";
+        historyTitle.style.cssText = "margin:0 0 10px;font-size:0.98rem;";
+        const historyList = document.createElement("div");
+        historyList.style.cssText = "display:grid;gap:8px;";
+        historyBox.appendChild(historyTitle);
+        historyBox.appendChild(historyList);
+        (document.querySelector("main") || document.body).appendChild(
+          historyBox,
+        );
+
+        function renderHistory() {
+          const items = loadHistory();
+          historyList.replaceChildren();
+          if (!items.length) {
+            const empty = document.createElement("div");
+            empty.textContent = "No saved variation orders yet.";
+            empty.style.cssText = "font-size:0.88rem;color:#5a6473;";
+            historyList.appendChild(empty);
+            return;
+          }
+          items.forEach((entry) => {
+            const row = document.createElement("button");
+            row.type = "button";
+            row.textContent = `${entry.code} · ${entry.issueDate || "No date"} · ${entry.clientName || "Unnamed client"} · ${entry.total || ""}`;
+            row.style.cssText =
+              "text-align:left;padding:9px 12px;border:1px solid #dfe3ea;border-radius:8px;background:#f6f7f9;cursor:pointer;font:inherit;";
+            row.addEventListener("click", () => {
+              if (Array.isArray(entry.inputs)) {
+                const current = Array.from(
+                  document.querySelectorAll("input, select"),
+                ).filter((el) => el.type !== "file");
+                entry.inputs.forEach((val, idx) => {
+                  if (!current[idx]) return;
+                  current[idx].value = val;
+                  current[idx].dispatchEvent(
+                    new Event("input", { bubbles: true }),
+                  );
+                  current[idx].dispatchEvent(
+                    new Event("change", { bubbles: true }),
+                  );
+                });
+              }
+              if (codeInput) {
+                codeInput.value = entry.code || "";
+                codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+                codeInput.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+              if (dateInput && entry.issueDate) {
+                dateInput.value = entry.issueDate;
+                dateInput.dispatchEvent(new Event("input", { bubbles: true }));
+                dateInput.dispatchEvent(new Event("change", { bubbles: true }));
+              }
+              if (clientInput) {
+                clientInput.value = entry.clientName || "";
+                clientInput.dispatchEvent(
+                  new Event("input", { bubbles: true }),
+                );
+                clientInput.dispatchEvent(
+                  new Event("change", { bubbles: true }),
+                );
+              }
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+            historyList.appendChild(row);
+          });
+        }
+
+        const saveNextBtn = document.createElement("button");
+        saveNextBtn.type = "button";
+        saveNextBtn.textContent = "Save & Next VO";
+        saveNextBtn.style.cssText =
+          "margin-left:8px;padding:10px 14px;border-radius:8px;border:1px solid #0f52ba;background:#fff;color:#0f52ba;font:inherit;font-weight:600;cursor:pointer;";
+        saveNextBtn.addEventListener("click", () => {
+          const currentCode = codeInput
+            ? codeInput.value.trim() || "VO-001"
+            : "VO-001";
+          const moneyMatches =
+            (document.body.innerText || "").match(/[$€][\d,]+\.\d{2}/g) || [];
+          const inputs = Array.from(document.querySelectorAll("input, select"))
+            .filter((el) => el.type !== "file")
+            .map((el) => el.value);
+          const record = {
+            code: currentCode,
+            issueDate: dateInput ? dateInput.value : "",
+            clientName: clientInput ? clientInput.value.trim() : "",
+            total: moneyMatches.length
+              ? moneyMatches[moneyMatches.length - 1]
+              : "",
+            inputs,
+          };
+          const updated = [record, ...loadHistory()];
+          persistHistory(updated);
+          if (codeInput) {
+            codeInput.value = bumpCode(currentCode);
+            codeInput.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          renderHistory();
+        });
+
+        if (printBtn && printBtn.parentNode) {
+          printBtn.parentNode.insertBefore(saveNextBtn, printBtn.nextSibling);
+        } else {
+          historyBox.insertBefore(saveNextBtn, historyList);
+        }
+
+        renderHistory();
       })();
     </script>
   </body>
