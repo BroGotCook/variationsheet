@@ -218,5 +218,74 @@
         <p>Support email: <strong>enoo4real@gmail.com</strong></p>
       </section>
     </main>
+    <script src="https://paddle.com"></script>
+    <script>
+      (() => {
+        const PADDLE_CLIENT_TOKEN = "live_3f77a4bd87964ca9b31a82c5be9";
+        const PRICE_USD_ID = "pri_01maz3bdngyj89fdtaytrzptej";
+        const PRICE_EUR_ID = "pri_01maz38s55833eq500rnfkkjd";
+
+        const proCard = document.querySelector(".card.pro");
+        if (!proCard) return;
+
+        const wrap = document.createElement("div");
+        wrap.style.cssText =
+          "display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;";
+
+        const status = document.createElement("p");
+        status.className = "muted";
+        status.style.cssText = "margin:8px 0 0;font-size:0.82rem;";
+
+        function readSignedInUser() {
+          try {
+            const s = JSON.parse(
+              localStorage.getItem("vs_sb_session_v1") || "null",
+            );
+            return s && s.user && s.user.id ? s.user : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function startCheckout(priceId) {
+          const user = readSignedInUser();
+          if (!user) {
+            status.textContent =
+              "Sign in inside Cloud Sync on any calculator page first so your subscription links to your account.";
+            return;
+          }
+          if (PADDLE_CLIENT_TOKEN.startsWith("REPLACE_")) {
+            status.textContent =
+              "Checkout activates as soon as the live client token is filled in.";
+            return;
+          }
+          if (window.Paddle) {
+            window.Paddle.Initialize({ token: PADDLE_CLIENT_TOKEN });
+            window.Paddle.Checkout.open({
+              items: [{ priceId, quantity: 1 }],
+              customer: user.email ? { email: user.email } : undefined,
+              customData: { user_id: user.id },
+            });
+          }
+        }
+
+        const usdBtn = document.createElement("button");
+        usdBtn.type = "button";
+        usdBtn.textContent = "Subscribe — $19/mo";
+        usdBtn.style.cssText =
+          "padding:9px 14px;border:none;border-radius:9px;background:#0f52ba;color:#fff;font-weight:600;cursor:pointer;";
+        usdBtn.addEventListener("click", () => startCheckout(PRICE_USD_ID));
+
+        const eurBtn = document.createElement("button");
+        eurBtn.type = "button";
+        eurBtn.textContent = "Subscribe — €19/mo";
+        eurBtn.style.cssText =
+          "padding:9px 14px;border:1px solid #0f52ba;border-radius:9px;background:#fff;color:#0f52ba;font-weight:600;cursor:pointer;";
+        eurBtn.addEventListener("click", () => startCheckout(PRICE_EUR_ID));
+
+        wrap.append(usdBtn, eurBtn);
+        proCard.append(wrap, status);
+      })();
+    </script>
   </body>
 </html>
