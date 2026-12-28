@@ -1,0 +1,1425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Free Subcontractor Variation Order Calculator (1-Page Letter PDF — No
+      Login)
+    </title>
+    <style>
+      :root {
+        --bg: #f5f7fa;
+        --surface: #ffffff;
+        --text: #14181f;
+        --muted: #556070;
+        --border: #dfe3ea;
+        --accent: #0f52ba;
+        --accent-hover: #0b3f91;
+        --danger: #b42318;
+        --danger-bg: #fef3f2;
+        --font-sans: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        line-height: 1.45;
+        overflow-x: hidden;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .app-shell {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 20px 16px 36px;
+      }
+
+      .page-header {
+        margin-bottom: 18px;
+      }
+
+      .page-header h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: var(--text);
+      }
+
+      .page-subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.96rem;
+        max-width: 72ch;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      @media (min-width: 860px) {
+        .workspace {
+          grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+        }
+      }
+
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px;
+        min-width: 0;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 11px;
+        margin-bottom: 16px;
+      }
+
+      @media (min-width: 480px) {
+        .field-grid.two-col {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="date"] {
+        width: 100%;
+        min-width: 0;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 0.92rem;
+      }
+
+      input:hover {
+        border-color: #b8c2d1;
+      }
+
+      .line-items-editor {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      .item-editor-card {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fafbfd;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .item-editor-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+        align-items: end;
+      }
+
+      button {
+        font-family: var(--font-sans);
+        font-size: 0.88rem;
+        font-weight: 600;
+        border-radius: 6px;
+        padding: 9px 13px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition:
+          background-color 0.12s ease,
+          border-color 0.12s ease;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        background: #f0f3f8;
+      }
+
+      .btn-danger-ghost {
+        background: transparent;
+        color: var(--danger);
+        border-color: var(--border);
+        padding: 8px 10px;
+        font-size: 0.8rem;
+      }
+
+      .btn-danger-ghost:hover {
+        background: var(--danger-bg);
+        border-color: #f4c7c3;
+      }
+
+      .editor-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      .editor-actions button {
+        flex: 1 1 160px;
+      }
+
+      .status-note {
+        margin: 8px 0 0;
+        min-height: 1.2em;
+        font-size: 0.82rem;
+        color: var(--accent);
+      }
+
+      /* Live US Letter document preview */
+      .preview-sheet {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 28px 30px;
+        color: var(--text);
+        min-width: 0;
+      }
+
+      .doc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 16px;
+        padding-bottom: 14px;
+        border-bottom: 2px solid var(--accent);
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+      }
+
+      .doc-brand {
+        margin: 0;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .doc-label {
+        margin: 2px 0 0;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+      }
+
+      .doc-code-box {
+        text-align: right;
+      }
+
+      .doc-code-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .doc-meta-line {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .doc-parties {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 14px;
+        margin-bottom: 16px;
+        padding: 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fafbfd;
+      }
+
+      .meta-block-label {
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
+
+      .meta-block-value {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text);
+        word-break: break-word;
+      }
+
+      .doc-schedule {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      @media (max-width: 520px) {
+        .doc-schedule {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .schedule-cell {
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 10px;
+      }
+
+      .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 16px;
+        font-size: 0.88rem;
+      }
+
+      .doc-table th {
+        text-align: left;
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        border-bottom: 1.5px solid var(--border);
+        padding: 8px 6px;
+      }
+
+      .doc-table td {
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+        word-break: break-word;
+      }
+
+      .doc-table th.num,
+      .doc-table td.num {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .totals-wrap {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 22px;
+      }
+
+      .totals-table {
+        width: 100%;
+        max-width: 340px;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+      }
+
+      .totals-table td {
+        padding: 5px 4px;
+        border-bottom: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .totals-table td:last-child {
+        text-align: right;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .totals-table tr.total-highlight td {
+        color: var(--text);
+        font-weight: 700;
+        border-bottom: 1.5px solid var(--text);
+        padding-top: 7px;
+        padding-bottom: 7px;
+      }
+
+      .totals-table tr.revised-total td {
+        color: var(--accent);
+        font-size: 1rem;
+        font-weight: 700;
+        border-bottom: 2px solid var(--accent);
+        padding-top: 8px;
+        padding-bottom: 6px;
+      }
+
+      .signature-block {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border);
+      }
+
+      @media (max-width: 520px) {
+        .signature-block {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+      }
+
+      .sig-role {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        margin-bottom: 26px;
+      }
+
+      .sig-line {
+        border-bottom: 1px solid var(--text);
+        height: 18px;
+        margin-bottom: 4px;
+      }
+
+      .sig-caption {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-bottom: 14px;
+      }
+
+      .history-panel {
+        margin-top: 20px;
+      }
+
+      .history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .history-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 10px;
+        background: #fafbfd;
+        flex-wrap: wrap;
+      }
+
+      .history-restore-btn {
+        flex: 1 1 240px;
+        text-align: left;
+        background: transparent;
+        border: none;
+        padding: 4px;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .history-restore-btn:hover {
+        color: var(--accent);
+      }
+
+      .history-empty {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .site-footer {
+        margin-top: 22px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      @page {
+        size: letter portrait;
+        margin: 0.45in;
+      }
+
+      @media print {
+        html,
+        body {
+          background: #ffffff;
+          color: #14181f;
+        }
+
+        .app-shell {
+          max-width: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        .page-header,
+        .editor-panel,
+        .history-panel,
+        .site-footer,
+        .blank-row {
+          display: none !important;
+        }
+
+        .workspace {
+          display: block;
+        }
+
+        .preview-sheet {
+          border: none;
+          border-radius: 0;
+          padding: 0;
+          margin: 0;
+        }
+
+        .signature-block {
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="page-header">
+        <h1>Free Subcontractor Variation Order Calculator</h1>
+        <p class="page-subtitle">
+          Price extra work, apply sales tax to extras only, update the finish
+          date, and print a signed 1-page US Letter PDF with zero signup.
+        </p>
+      </header>
+
+      <main class="workspace">
+        <section class="panel editor-panel" aria-label="Variation Order Inputs">
+          <h2 class="section-title">Business &amp; Job Details</h2>
+          <div class="field-grid two-col">
+            <div class="field full">
+              <label for="businessName">Business name</label>
+              <input
+                id="businessName"
+                type="text"
+                placeholder="e.g., Ridgeway Electric LLC"
+              />
+            </div>
+            <div class="field">
+              <label for="taxRate">Default sales tax rate (%)</label>
+              <input
+                id="taxRate"
+                type="number"
+                min="0"
+                step="any"
+                value="8.25"
+              />
+            </div>
+            <div class="field">
+              <label for="voCode">Change-order code</label>
+              <input id="voCode" type="text" value="VO-001" />
+            </div>
+            <div class="field">
+              <label for="issueDate">Issue date</label>
+              <input id="issueDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="originalFinishDate">Original finish date</label>
+              <input id="originalFinishDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="extensionDays"
+                >Schedule extension (calendar days)</label
+              >
+              <input
+                id="extensionDays"
+                type="number"
+                min="0"
+                step="1"
+                value="2"
+              />
+            </div>
+            <div class="field">
+              <label for="originalContract">Original contract amount ($)</label>
+              <input
+                id="originalContract"
+                type="number"
+                min="0"
+                step="0.01"
+                value="4850.00"
+              />
+            </div>
+            <div class="field full">
+              <label for="clientName">Client / GC name</label>
+              <input
+                id="clientName"
+                type="text"
+                placeholder="e.g., Harborview Custom Homes"
+              />
+            </div>
+            <div class="field full">
+              <label for="jobAddress">Job site address</label>
+              <input
+                id="jobAddress"
+                type="text"
+                placeholder="e.g., 412 Oakridge Dr, Austin, TX 78704"
+              />
+            </div>
+          </div>
+
+          <h2 class="section-title">Extra-Work Line Items</h2>
+          <div id="lineItemsEditor" class="line-items-editor"></div>
+          <button id="addLineItemBtn" type="button" class="btn-secondary">
+            + Add line item
+          </button>
+
+          <div class="editor-actions">
+            <button id="saveNextBtn" type="button" class="btn-secondary">
+              Save &amp; Next VO
+            </button>
+            <button id="printBtn" type="button" class="btn-primary">
+              Download / Print 1-Page PDF
+            </button>
+          </div>
+          <p
+            id="statusNote"
+            class="status-note"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </section>
+
+        <article
+          class="preview-sheet"
+          aria-label="US Letter Variation Order Preview"
+        >
+          <div class="doc-header">
+            <div>
+              <h2 id="pvBusinessName" class="doc-brand">Your Trade Business</h2>
+              <p class="doc-label">Variation Order / Change Order</p>
+            </div>
+            <div class="doc-code-box">
+              <div id="pvCode" class="doc-code-value">VO-001</div>
+              <div class="doc-meta-line">
+                Issued: <span id="pvIssueDate">--/--/----</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="doc-parties">
+            <div>
+              <div class="meta-block-label">Client / General Contractor</div>
+              <div id="pvClientName" class="meta-block-value">—</div>
+            </div>
+            <div>
+              <div class="meta-block-label">Job Site Address</div>
+              <div id="pvJobAddress" class="meta-block-value">—</div>
+            </div>
+          </div>
+
+          <div class="doc-schedule">
+            <div class="schedule-cell">
+              <div class="meta-block-label">Original Finish Date</div>
+              <div id="pvOriginalFinish" class="meta-block-value">
+                --/--/----
+              </div>
+            </div>
+            <div class="schedule-cell">
+              <div class="meta-block-label">Schedule Extension</div>
+              <div id="pvExtensionDays" class="meta-block-value">
+                2 calendar days
+              </div>
+            </div>
+            <div class="schedule-cell">
+              <div class="meta-block-label">Updated Finish Date</div>
+              <div id="pvUpdatedFinish" class="meta-block-value">
+                --/--/----
+              </div>
+            </div>
+          </div>
+
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Extra Work Description</th>
+                <th class="num">Qty</th>
+                <th class="num">Unit Price</th>
+                <th class="num">Line Total</th>
+              </tr>
+            </thead>
+            <tbody id="pvItemsBody"></tbody>
+          </table>
+
+          <div class="totals-wrap">
+            <table class="totals-table">
+              <tbody>
+                <tr>
+                  <td>Original contract</td>
+                  <td id="pvOriginalContract">$4,850.00</td>
+                </tr>
+                <tr>
+                  <td>Extra work subtotal</td>
+                  <td id="pvExtrasSubtotal">$340.00</td>
+                </tr>
+                <tr>
+                  <td id="pvTaxLabel">Sales tax on extras only (8.25%)</td>
+                  <td id="pvTaxAmount">$28.05</td>
+                </tr>
+                <tr class="total-highlight">
+                  <td>Total this variation order</td>
+                  <td id="pvVoTotal">$368.05</td>
+                </tr>
+                <tr class="revised-total">
+                  <td>Revised contract total</td>
+                  <td id="pvRevisedTotal">$5,218.05</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="signature-block">
+            <div>
+              <div class="sig-role">Subcontractor</div>
+              <div class="sig-line"></div>
+              <div class="sig-caption">
+                Authorized Signature &amp; Printed Name
+              </div>
+              <div class="sig-line"></div>
+              <div class="sig-caption">Date</div>
+            </div>
+            <div>
+              <div class="sig-role">Client / General Contractor</div>
+              <div class="sig-line"></div>
+              <div class="sig-caption">
+                Authorized Signature &amp; Printed Name
+              </div>
+              <div class="sig-line"></div>
+              <div class="sig-caption">Date</div>
+            </div>
+          </div>
+        </article>
+      </main>
+
+      <section class="panel history-panel" aria-label="Saved Variation Orders">
+        <h2 class="section-title">Saved Variation Orders</h2>
+        <div id="historyList" class="history-list"></div>
+      </section>
+
+      <footer class="site-footer">
+        <span>Records stay inside your current browser storage.</span>
+        <span
+          >Cloud sync, custom logo &amp; multi-device history — $19/mo Pro
+          coming soon.</span
+        >
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        const PROFILE_KEY = "vs_us_profile_v1";
+        const HISTORY_KEY = "vs_us_history_v1";
+        const DEFAULT_TAX_RATE = "8.25";
+        const DEFAULT_ITEM = {
+          description: "Install 4 additional GFCI outlets in garage",
+          qty: "4",
+          unitPrice: "85.00",
+        };
+
+        const el = {
+          businessName: document.getElementById("businessName"),
+          taxRate: document.getElementById("taxRate"),
+          voCode: document.getElementById("voCode"),
+          issueDate: document.getElementById("issueDate"),
+          originalFinishDate: document.getElementById("originalFinishDate"),
+          extensionDays: document.getElementById("extensionDays"),
+          originalContract: document.getElementById("originalContract"),
+          clientName: document.getElementById("clientName"),
+          jobAddress: document.getElementById("jobAddress"),
+          lineItemsEditor: document.getElementById("lineItemsEditor"),
+          addLineItemBtn: document.getElementById("addLineItemBtn"),
+          saveNextBtn: document.getElementById("saveNextBtn"),
+          printBtn: document.getElementById("printBtn"),
+          statusNote: document.getElementById("statusNote"),
+          pvBusinessName: document.getElementById("pvBusinessName"),
+          pvCode: document.getElementById("pvCode"),
+          pvIssueDate: document.getElementById("pvIssueDate"),
+          pvClientName: document.getElementById("pvClientName"),
+          pvJobAddress: document.getElementById("pvJobAddress"),
+          pvOriginalFinish: document.getElementById("pvOriginalFinish"),
+          pvExtensionDays: document.getElementById("pvExtensionDays"),
+          pvUpdatedFinish: document.getElementById("pvUpdatedFinish"),
+          pvItemsBody: document.getElementById("pvItemsBody"),
+          pvOriginalContract: document.getElementById("pvOriginalContract"),
+          pvExtrasSubtotal: document.getElementById("pvExtrasSubtotal"),
+          pvTaxLabel: document.getElementById("pvTaxLabel"),
+          pvTaxAmount: document.getElementById("pvTaxAmount"),
+          pvVoTotal: document.getElementById("pvVoTotal"),
+          pvRevisedTotal: document.getElementById("pvRevisedTotal"),
+          historyList: document.getElementById("historyList"),
+        };
+
+        let items = [
+          {
+            description: DEFAULT_ITEM.description,
+            qty: DEFAULT_ITEM.qty,
+            unitPrice: DEFAULT_ITEM.unitPrice,
+          },
+        ];
+
+        function readStorage(key) {
+          try {
+            const raw = window.localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : null;
+          } catch (_err) {
+            return null;
+          }
+        }
+
+        function writeStorage(key, value) {
+          try {
+            window.localStorage.setItem(key, JSON.stringify(value));
+            return true;
+          } catch (_err) {
+            return false;
+          }
+        }
+
+        function parseUtcDate(isoStr) {
+          if (typeof isoStr !== "string") {
+            return null;
+          }
+          const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoStr.trim());
+          if (!match) {
+            return null;
+          }
+          const year = Number(match[1]);
+          const month = Number(match[2]);
+          const day = Number(match[3]);
+          const dt = new Date(Date.UTC(year, month - 1, day));
+          if (
+            dt.getUTCFullYear() !== year ||
+            dt.getUTCMonth() !== month - 1 ||
+            dt.getUTCDate() !== day
+          ) {
+            return null;
+          }
+          return dt;
+        }
+
+        function toIsoUtcDate(dt) {
+          const y = String(dt.getUTCFullYear()).padStart(4, "0");
+          const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+          const d = String(dt.getUTCDate()).padStart(2, "0");
+          return y + "-" + m + "-" + d;
+        }
+
+        function addUtcCalendarDays(isoStr, days) {
+          const dt = parseUtcDate(isoStr);
+          if (!dt) {
+            return "";
+          }
+          const safeDays = Math.max(
+            0,
+            Math.floor(Number.isFinite(days) ? days : 0),
+          );
+          const shifted = new Date(
+            Date.UTC(
+              dt.getUTCFullYear(),
+              dt.getUTCMonth(),
+              dt.getUTCDate() + safeDays,
+            ),
+          );
+          return toIsoUtcDate(shifted);
+        }
+
+        function formatUsDate(isoStr) {
+          const dt = parseUtcDate(isoStr);
+          if (!dt) {
+            return "—";
+          }
+          const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+          const d = String(dt.getUTCDate()).padStart(2, "0");
+          const y = String(dt.getUTCFullYear()).padStart(4, "0");
+          return m + "/" + d + "/" + y;
+        }
+
+        function roundHalfUp(value) {
+          if (!Number.isFinite(value)) {
+            return 0;
+          }
+          if (value >= 0) {
+            return Math.floor(value + 0.5 + Number.EPSILON);
+          }
+          return -Math.floor(Math.abs(value) + 0.5 + Number.EPSILON);
+        }
+
+        function toIntegerCents(val) {
+          const num = Number(val);
+          if (!Number.isFinite(num) || num <= 0) {
+            return 0;
+          }
+          return Math.round((num + Number.EPSILON) * 100);
+        }
+
+        function computeLineCents(qtyVal, unitPriceVal) {
+          const qty = Number(qtyVal);
+          if (!Number.isFinite(qty) || qty <= 0) {
+            return 0;
+          }
+          const unitCents = toIntegerCents(unitPriceVal);
+          return roundHalfUp(qty * unitCents);
+        }
+
+        function computeTaxCents(extrasSubtotalCents, taxRateVal) {
+          const rate = Number(taxRateVal);
+          if (!Number.isFinite(rate) || rate <= 0 || extrasSubtotalCents <= 0) {
+            return 0;
+          }
+          return roundHalfUp((extrasSubtotalCents * rate) / 100);
+        }
+
+        function formatCurrency(cents) {
+          const dollars = (cents / 100).toFixed(2);
+          const parts = dollars.split(".");
+          parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+          return "$" + parts[0] + "." + parts[1];
+        }
+
+        function bumpCode(code) {
+          const trimmed = String(code || "VO-001").trim() || "VO-001";
+          const match = /^(.*?)(\d+)$/.exec(trimmed);
+          if (!match) {
+            return trimmed + "-002";
+          }
+          const prefix = match[1];
+          const digits = match[2];
+          const nextNum = String(Number(digits) + 1).padStart(
+            digits.length,
+            "0",
+          );
+          return prefix + nextNum;
+        }
+
+        function nextUnusedCode(baseCode, historyEntries) {
+          const used = new Set(
+            historyEntries.map(function (entry) {
+              return String(entry.code || "")
+                .trim()
+                .toLowerCase();
+            }),
+          );
+          let candidate = bumpCode(baseCode);
+          let guard = 0;
+          while (used.has(candidate.toLowerCase()) && guard < 10000) {
+            candidate = bumpCode(candidate);
+            guard += 1;
+          }
+          return candidate;
+        }
+
+        function isValidHistoryEntry(entry) {
+          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+            return false;
+          }
+          if (typeof entry.code !== "string" || !Array.isArray(entry.items)) {
+            return false;
+          }
+          return entry.items.every(function (item) {
+            return (
+              item &&
+              typeof item === "object" &&
+              !Array.isArray(item) &&
+              typeof item.description === "string"
+            );
+          });
+        }
+
+        function loadHistory() {
+          const raw = readStorage(HISTORY_KEY);
+          if (!Array.isArray(raw)) {
+            return [];
+          }
+          return raw.filter(isValidHistoryEntry);
+        }
+
+        function saveProfile() {
+          writeStorage(PROFILE_KEY, {
+            businessName: el.businessName.value,
+            taxRate: el.taxRate.value,
+          });
+        }
+
+        function loadProfile() {
+          const profile = readStorage(PROFILE_KEY);
+          if (
+            !profile ||
+            typeof profile !== "object" ||
+            Array.isArray(profile)
+          ) {
+            return;
+          }
+          if (typeof profile.businessName === "string") {
+            el.businessName.value = profile.businessName;
+          }
+          if (
+            typeof profile.taxRate === "string" ||
+            typeof profile.taxRate === "number"
+          ) {
+            const parsed = String(profile.taxRate).trim();
+            if (
+              parsed !== "" &&
+              Number.isFinite(Number(parsed)) &&
+              Number(parsed) >= 0
+            ) {
+              el.taxRate.value = parsed;
+            }
+          }
+        }
+
+        function isBlankRow(item) {
+          const desc = String(item.description || "").trim();
+          const qty = String(item.qty || "").trim();
+          const unit = String(item.unitPrice || "").trim();
+          return desc === "" && qty === "" && unit === "";
+        }
+
+        function createLabeledInput(
+          labelText,
+          inputType,
+          value,
+          attrs,
+          onInput,
+        ) {
+          const wrap = document.createElement("div");
+          wrap.className = "field";
+          const label = document.createElement("label");
+          label.textContent = labelText;
+          const input = document.createElement("input");
+          input.type = inputType;
+          input.value = value;
+          Object.keys(attrs).forEach(function (key) {
+            input.setAttribute(key, attrs[key]);
+          });
+          input.addEventListener("input", onInput);
+          wrap.appendChild(label);
+          wrap.appendChild(input);
+          return wrap;
+        }
+
+        function renderLineItemEditor() {
+          el.lineItemsEditor.textContent = "";
+          items.forEach(function (item, idx) {
+            const card = document.createElement("div");
+            card.className = "item-editor-card";
+
+            const descField = createLabeledInput(
+              "Description",
+              "text",
+              item.description,
+              { placeholder: "Describe extra work scope" },
+              function (ev) {
+                items[idx].description = ev.target.value;
+                renderPreview();
+              },
+            );
+
+            const metrics = document.createElement("div");
+            metrics.className = "item-editor-metrics";
+
+            const qtyField = createLabeledInput(
+              "Qty",
+              "number",
+              item.qty,
+              { min: "0", step: "any", placeholder: "0" },
+              function (ev) {
+                items[idx].qty = ev.target.value;
+                renderPreview();
+              },
+            );
+
+            const priceField = createLabeledInput(
+              "Unit price ($)",
+              "number",
+              item.unitPrice,
+              { min: "0", step: "0.01", placeholder: "0.00" },
+              function (ev) {
+                items[idx].unitPrice = ev.target.value;
+                renderPreview();
+              },
+            );
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.className = "btn-danger-ghost";
+            removeBtn.textContent = "Remove";
+            removeBtn.setAttribute(
+              "aria-label",
+              "Remove line item " + String(idx + 1),
+            );
+            removeBtn.addEventListener("click", function () {
+              items.splice(idx, 1);
+              if (items.length === 0) {
+                items.push({ description: "", qty: "", unitPrice: "" });
+              }
+              renderLineItemEditor();
+              renderPreview();
+            });
+
+            metrics.appendChild(qtyField);
+            metrics.appendChild(priceField);
+            metrics.appendChild(removeBtn);
+
+            card.appendChild(descField);
+            card.appendChild(metrics);
+            el.lineItemsEditor.appendChild(card);
+          });
+        }
+
+        function renderPreview() {
+          const business = el.businessName.value.trim();
+          el.pvBusinessName.textContent = business || "Your Trade Business";
+          el.pvCode.textContent = el.voCode.value.trim() || "VO-001";
+          el.pvIssueDate.textContent = formatUsDate(el.issueDate.value);
+          el.pvClientName.textContent = el.clientName.value.trim() || "—";
+          el.pvJobAddress.textContent = el.jobAddress.value.trim() || "—";
+
+          const extDaysNum = Math.max(
+            0,
+            Math.floor(Number(el.extensionDays.value) || 0),
+          );
+          el.pvOriginalFinish.textContent = formatUsDate(
+            el.originalFinishDate.value,
+          );
+          el.pvExtensionDays.textContent =
+            extDaysNum === 1
+              ? "1 calendar day"
+              : String(extDaysNum) + " calendar days";
+          const updatedIso = addUtcCalendarDays(
+            el.originalFinishDate.value,
+            extDaysNum,
+          );
+          el.pvUpdatedFinish.textContent = formatUsDate(updatedIso);
+
+          el.pvItemsBody.textContent = "";
+          let extrasSubtotalCents = 0;
+
+          items.forEach(function (item) {
+            const blank = isBlankRow(item);
+            const lineCents = blank
+              ? 0
+              : computeLineCents(item.qty, item.unitPrice);
+            extrasSubtotalCents += lineCents;
+
+            const tr = document.createElement("tr");
+            if (blank) {
+              tr.className = "blank-row";
+            }
+
+            const tdDesc = document.createElement("td");
+            tdDesc.textContent = item.description.trim() || (blank ? "" : "—");
+
+            const tdQty = document.createElement("td");
+            tdQty.className = "num";
+            tdQty.textContent = String(item.qty || "").trim();
+
+            const tdUnit = document.createElement("td");
+            tdUnit.className = "num";
+            tdUnit.textContent =
+              String(item.unitPrice || "").trim() === ""
+                ? ""
+                : formatCurrency(toIntegerCents(item.unitPrice));
+
+            const tdTotal = document.createElement("td");
+            tdTotal.className = "num";
+            tdTotal.textContent = blank ? "" : formatCurrency(lineCents);
+
+            tr.appendChild(tdDesc);
+            tr.appendChild(tdQty);
+            tr.appendChild(tdUnit);
+            tr.appendChild(tdTotal);
+            el.pvItemsBody.appendChild(tr);
+          });
+
+          const taxRateRaw = String(el.taxRate.value || "0").trim();
+          const taxRateDisplay =
+            taxRateRaw !== "" &&
+            Number.isFinite(Number(taxRateRaw)) &&
+            Number(taxRateRaw) >= 0
+              ? taxRateRaw
+              : "0";
+          const originalCents = toIntegerCents(el.originalContract.value);
+          const taxCents = computeTaxCents(extrasSubtotalCents, taxRateDisplay);
+          const voTotalCents = extrasSubtotalCents + taxCents;
+          const revisedCents = originalCents + voTotalCents;
+
+          el.pvOriginalContract.textContent = formatCurrency(originalCents);
+          el.pvExtrasSubtotal.textContent = formatCurrency(extrasSubtotalCents);
+          el.pvTaxLabel.textContent =
+            "Sales tax on extras only (" + taxRateDisplay + "%)";
+          el.pvTaxAmount.textContent = formatCurrency(taxCents);
+          el.pvVoTotal.textContent = formatCurrency(voTotalCents);
+          el.pvRevisedTotal.textContent = formatCurrency(revisedCents);
+        }
+
+        function restoreEntry(entry) {
+          el.voCode.value = String(entry.code || "VO-001");
+          el.issueDate.value = String(entry.issueDate || "");
+          el.originalFinishDate.value = String(entry.originalFinishDate || "");
+          el.extensionDays.value = String(entry.extensionDays ?? "0");
+          el.businessName.value = String(entry.businessName || "");
+          el.taxRate.value = String(entry.taxRate ?? DEFAULT_TAX_RATE);
+          el.clientName.value = String(entry.clientName || "");
+          el.jobAddress.value = String(entry.jobAddress || "");
+          el.originalContract.value = String(entry.originalContract ?? "0.00");
+
+          items = entry.items.map(function (it) {
+            return {
+              description: String(it.description || ""),
+              qty: String(it.qty ?? ""),
+              unitPrice: String(it.unitPrice ?? ""),
+            };
+          });
+          if (items.length === 0) {
+            items.push({ description: "", qty: "", unitPrice: "" });
+          }
+
+          saveProfile();
+          renderLineItemEditor();
+          renderPreview();
+          el.statusNote.textContent = "Restored " + el.voCode.value + ".";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderHistory() {
+          const entries = loadHistory();
+          el.historyList.textContent = "";
+
+          if (entries.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "history-empty";
+            empty.textContent =
+              "No saved variation orders yet. Click Save & Next VO to store one in this browser.";
+            el.historyList.appendChild(empty);
+            return;
+          }
+
+          entries.forEach(function (entry, idx) {
+            const row = document.createElement("div");
+            row.className = "history-row";
+
+            const subtotal = entry.items.reduce(function (sum, it) {
+              return (
+                sum +
+                (isBlankRow(it) ? 0 : computeLineCents(it.qty, it.unitPrice))
+              );
+            }, 0);
+            const tax = computeTaxCents(subtotal, entry.taxRate);
+            const total = subtotal + tax;
+
+            const restoreBtn = document.createElement("button");
+            restoreBtn.type = "button";
+            restoreBtn.className = "history-restore-btn";
+            const labelParts = [
+              entry.code,
+              entry.clientName || "Unnamed client",
+              formatUsDate(entry.issueDate),
+              formatCurrency(total) + " VO",
+            ];
+            restoreBtn.textContent = labelParts.join(" · ");
+            restoreBtn.addEventListener("click", function () {
+              restoreEntry(entry);
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn-danger-ghost";
+            delBtn.textContent = "Delete";
+            delBtn.setAttribute("aria-label", "Delete " + entry.code);
+            delBtn.addEventListener("click", function () {
+              const current = loadHistory();
+              current.splice(idx, 1);
+              writeStorage(HISTORY_KEY, current);
+              renderHistory();
+              el.statusNote.textContent = "Deleted " + entry.code + ".";
+            });
+
+            row.appendChild(restoreBtn);
+            row.appendChild(delBtn);
+            el.historyList.appendChild(row);
+          });
+        }
+
+        function handleSaveAndNext() {
+          const code = el.voCode.value.trim() || "VO-001";
+          const entry = {
+            code: code,
+            issueDate: el.issueDate.value,
+            originalFinishDate: el.originalFinishDate.value,
+            extensionDays: el.extensionDays.value,
+            businessName: el.businessName.value,
+            taxRate: el.taxRate.value,
+            clientName: el.clientName.value,
+            jobAddress: el.jobAddress.value,
+            originalContract: el.originalContract.value,
+            items: items.map(function (it) {
+              return {
+                description: String(it.description || ""),
+                qty: String(it.qty ?? ""),
+                unitPrice: String(it.unitPrice ?? ""),
+              };
+            }),
+          };
+
+          const entries = loadHistory();
+          const matchIndex = entries.findIndex(function (existing) {
+            return (
+              String(existing.code || "")
+                .trim()
+                .toLowerCase() === code.toLowerCase()
+            );
+          });
+          const overwritten = matchIndex !== -1;
+          if (overwritten) {
+            entries[matchIndex] = entry;
+          } else {
+            entries.push(entry);
+          }
+
+          const stored = writeStorage(HISTORY_KEY, entries);
+          saveProfile();
+
+          const nextCode = nextUnusedCode(code, entries);
+          el.voCode.value = nextCode;
+          renderPreview();
+          renderHistory();
+
+          el.statusNote.textContent = stored
+            ? (overwritten ? "Updated " : "Saved ") +
+              code +
+              ". Next code set to " +
+              nextCode +
+              "."
+            : "Browser storage unavailable; next code set to " + nextCode + ".";
+        }
+
+        function init() {
+          const now = new Date();
+          const todayIso = toIsoUtcDate(
+            new Date(
+              Date.UTC(
+                now.getUTCFullYear(),
+                now.getUTCMonth(),
+                now.getUTCDate(),
+              ),
+            ),
+          );
+          el.issueDate.value = todayIso;
+          el.originalFinishDate.value = addUtcCalendarDays(todayIso, 11);
+
+          loadProfile();
+
+          el.businessName.addEventListener("input", function () {
+            saveProfile();
+            renderPreview();
+          });
+          el.taxRate.addEventListener("input", function () {
+            saveProfile();
+            renderPreview();
+          });
+
+          [
+            el.voCode,
+            el.issueDate,
+            el.originalFinishDate,
+            el.extensionDays,
+            el.originalContract,
+            el.clientName,
+            el.jobAddress,
+          ].forEach(function (inputEl) {
+            inputEl.addEventListener("input", renderPreview);
+          });
+
+          el.addLineItemBtn.addEventListener("click", function () {
+            items.push({ description: "", qty: "", unitPrice: "" });
+            renderLineItemEditor();
+            renderPreview();
+          });
+
+          el.saveNextBtn.addEventListener("click", handleSaveAndNext);
+          el.printBtn.addEventListener("click", function () {
+            window.print();
+          });
+
+          renderLineItemEditor();
+          renderPreview();
+          renderHistory();
+        }
+
+        init();
+      })();
+    </script>
+    <script src="./client-config.js" defer></script>
+
+    <script src="./cloud.js" defer></script>
+    <script src="./polish.js" defer></script>
+</body>
+</html>
