@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Retention &amp; DLP Release Tracker</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f7f9; color: #111827; line-height: 1.45; }
+    .wrap { max-width: 980px; margin: 24px auto; padding: 0 16px 48px; }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .sub { margin: 0 0 18px; color: #4b5563; font-size: 0.92rem; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; }
+    .stat small { display: block; color: #6b7280; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat strong { display: block; margin-top: 4px; font-size: 1.05rem; white-space: pre-line; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; font-size: 0.82rem; color: #374151; gap: 4px; }
+    input, select, button { font: inherit; padding: 8px 10px; border-radius: 7px; border: 1px solid #d1d5db; }
+    button { background: #111827; color: #fff; border-color: #111827; cursor: pointer; font-weight: 600; }
+    button.ghost { background: #fff; color: #111827; border-color: #d1d5db; font-weight: 500; padding: 5px 9px; font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .err { color: #b91c1c; font-size: 0.85rem; margin: 8px 0 0; min-height: 1.1em; }
+    #claimSheet { display: none; background: #fff; padding: 28px; border: 1px solid #d1d5db; border-radius: 8px; }
+    #claimSheet h2 { margin: 0 0 6px; }
+    .sig-row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 42px; }
+    .sig-line { border-top: 1px solid #111827; padding-top: 6px; font-size: 0.85rem; }
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      #claimSheet { display: block !important; border: none; padding: 0; }
+      @page { size: auto; margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="no-print">
+      <h1>Subcontractor Retention &amp; DLP Release Tracker</h1>
+      <p class="sub">Exact BigInt minor-unit ledger for 5% / 10% retention splits and 6 / 12 month Defect Liability Periods.</p>
+
+      <div class="totals">
+        <div class="stat"><small>Held</small><strong id="totHeld">—</strong></div>
+        <div class="stat"><small>Due now</small><strong id="totDue">—</strong></div>
+        <div class="stat"><small>Released</small><strong id="totRel">—</strong></div>
+      </div>
+
+      <form id="contractForm" class="card">
+        <div class="grid">
+          <label>Job reference <input id="jobRef" required placeholder="ELEC-2027-01" /></label>
+          <label>Client / main contractor <input id="clientName" required placeholder="Northside Build Ltd" /></label>
+          <label>Client email <input id="clientEmail" type="email" required placeholder="qs@northside.ie" /></label>
+          <label>Currency
+            <select id="currency">
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="USD">USD ($)</option>
+            </select>
+          </label>
+          <label>Contract value <input id="contractAmount" required inputmode="decimal" placeholder="60000.00" /></label>
+          <label>Retention rate
+            <select id="retentionBps">
+              <option value="500">5%</option>
+              <option value="1000">10%</option>
+            </select>
+          </label>
+          <label>Practical completion date <input id="pcDate" type="date" required /></label>
+          <label>DLP length
+            <select id="dlpMonths">
+              <option value="6">6 months</option>
+              <option value="12">12 months</option>
+            </select>
+          </label>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+          <button type="submit">Add contract</button>
+          <span id="formErr" class="err"></span>
+        </div>
+      </form>
+
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>Job / Client</th>
+              <th>Moiety 1 (PC)</th>
+              <th>Moiety 2 (DLP End)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <section id="claimSheet"></section>
+  </div>
+
+  <script type="module">
+    import { computeRetentionSplit } from "./retention-math.js";
+
+    const STORE_KEY = "dlp_contracts_v1";
+    const SYM = { EUR: "€", GBP: "£", USD: "$" };
+
+    function parseMinor(raw) {
+      const clean = raw.trim().replace(/,/g, "");
+      if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
+      const [whole, frac = ""] = clean.split(".");
+      const minor = BigInt(whole) * 100n + BigInt(frac.padEnd(2, "0"));
+      return minor > 0n ? minor : null;
+    }
+
+    function fmtMinor(currency, minor) {
+      const v = BigInt(minor);
+      const whole = (v / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      const frac = String(v % 100n).padStart(2, "0");
+      return `${SYM[currency] || ""}${whole}.${frac}`;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, (c) =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+      );
+    }
+
+    function loadRows() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function saveRows(rows) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(rows));
+    }
+
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function sumText(map) {
+      const keys = Object.keys(map);
+      return keys.length ? keys.map((c) => `${c} ${fmtMinor(c, map[c])}`).join("\n") : "0.00";
+    }
+
+    function openClaim(row, calc, moiety) {
+      const isPc = moiety === 1;
+      const amount = isPc ? calc.firstMoiety : calc.secondMoiety;
+      const dueDate = isPc ? calc.pcDate : calc.dlpEndDate;
+      const title = isPc
+        ? "Retention Release Application — Moiety 1 (Practical Completion)"
+        : "Retention Release Application — Moiety 2 (Final DLP Release)";
+      const sheet = document.getElementById("claimSheet");
+      sheet.style.display = "block";
+      sheet.innerHTML = `
+        <h2>${esc(title)}</h2>
+        <p>Date issued: ${esc(todayIso())}</p>
+        <table>
+          <tr><th>Job reference</th><td>${esc(row.jobRef)}</td></tr>
+          <tr><th>Client / Main contractor</th><td>${esc(row.clientName)} (${esc(row.clientEmail)})</td></tr>
+          <tr><th>Contract value</th><td>${esc(fmtMinor(row.currency, row.contractMinor))}</td></tr>
+          <tr><th>Retention rate</th><td>${row.retentionBps / 100}% (Total ${esc(fmtMinor(row.currency, calc.totalRetention))})</td></tr>
+          <tr><th>Release due date</th><td>${esc(dueDate)}</td></tr>
+          <tr><th>Amount claimed now</th><td><strong>${esc(fmtMinor(row.currency, amount))}</strong></td></tr>
+        </table>
+        <div class="sig-row">
+          <div class="sig-line">Subcontractor signature &amp; date</div>
+          <div class="sig-line">Client / QS approval signature &amp; date</div>
+        </div>
+      `;
+      window.print();
+    }
+
+    function render() {
+      const rows = loadRows();
+      const today = todayIso();
+      const held = {}, due = {}, rel = {};
+      const body = document.getElementById("ledgerBody");
+      body.innerHTML = "";
+
+      if (!rows.length) {
+        body.innerHTML = `<tr><td colspan="4" style="color:#6b7280">No contracts added yet.</td></tr>`;
+      }
+
+      rows.forEach((row, idx) => {
+        const calc = computeRetentionSplit({
+          contractMinor: BigInt(row.contractMinor),
+          retentionBps: row.retentionBps,
+          pcDate: row.pcDate,
+          dlpMonths: row.dlpMonths,
+          firstReleased: Boolean(row.firstReleasedAt),
+          secondReleased: Boolean(row.secondReleasedAt),
+          todayIso: today,
+        });
+
+        held[row.currency] = (held[row.currency] || 0n) + calc.heldMinor;
+        due[row.currency] = (due[row.currency] || 0n) + calc.dueNowMinor;
+        rel[row.currency] = (rel[row.currency] || 0n) + calc.releasedMinor;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${esc(row.jobRef)}</strong><br>${esc(row.clientName)}<br><small>${esc(row.clientEmail)}</small></td>
+          <td>${esc(fmtMinor(row.currency, calc.firstMoiety))}<br><small>${esc(calc.pcDate)} · ${esc(calc.firstState)}</small></td>
+          <td>${esc(fmtMinor(row.currency, calc.secondMoiety))}<br><small>${esc(calc.dlpEndDate)} · ${esc(calc.secondState)}</small></td>
+          <td><div class="actions"></div></td>
+        `;
+        const actions = tr.querySelector(".actions");
+
+        const p1 = document.createElement("button");
+        p1.className = "ghost";
+        p1.textContent = "PDF M1";
+        p1.onclick = () => openClaim(row, calc, 1);
+
+        const p2 = document.createElement("button");
+        p2.className = "ghost";
+        p2.textContent = "PDF M2";
+        p2.onclick = () => openClaim(row, calc, 2);
+
+        const t1 = document.createElement("button");
+        t1.className = "ghost";
+        t1.textContent = row.firstReleasedAt ? "Undo M1" : "Mark M1 paid";
+        t1.onclick = () => {
+          rows[idx].firstReleasedAt = rows[idx].firstReleasedAt ? null : new Date().toISOString();
+          saveRows(rows);
+          render();
+        };
+
+        const t2 = document.createElement("button");
+        t2.className = "ghost";
+        t2.textContent = row.secondReleasedAt ? "Undo M2" : "Mark M2 paid";
+        t2.onclick = () => {
+          rows[idx].secondReleasedAt = rows[idx].secondReleasedAt ? null : new Date().toISOString();
+          saveRows(rows);
+          render();
+        };
+
+        actions.append(p1, p2, t1, t2);
+        body.appendChild(tr);
+      });
+
+      document.getElementById("totHeld").textContent = sumText(held);
+      document.getElementById("totDue").textContent = sumText(due);
+      document.getElementById("totRel").textContent = sumText(rel);
+    }
+
+    document.getElementById("contractForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const err = document.getElementById("formErr");
+      const contractMinor = parseMinor(document.getElementById("contractAmount").value);
+      if (!contractMinor) {
+        err.textContent = "Enter a positive contract amount (up to 2 decimals).";
+        return;
+      }
+      err.textContent = "";
+      const rows = loadRows();
+      rows.unshift({
+        jobRef: document.getElementById("jobRef").value.trim(),
+        clientName: document.getElementById("clientName").value.trim(),
+        clientEmail: document.getElementById("clientEmail").value.trim(),
+        currency: document.getElementById("currency").value,
+        contractMinor: contractMinor.toString(),
+        retentionBps: Number(document.getElementById("retentionBps").value),
+        pcDate: document.getElementById("pcDate").value,
+        dlpMonths: Number(document.getElementById("dlpMonths").value),
+        firstReleasedAt: null,
+        secondReleasedAt: null,
+      });
+      saveRows(rows);
+      e.target.reset();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
