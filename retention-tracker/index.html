@@ -46,7 +46,19 @@
       <h1><img src="../assets/logo.png" alt="VariationSheet logo" width="28" height="28" style="display:inline-block;vertical-align:middle;object-fit:contain;border-radius:4px;margin-right:8px;" />Subcontractor Retention &amp; DLP Release Tracker</h1>
       <p class="sub">Exact BigInt minor-unit ledger for 5% / 10% retention splits and 6 / 12 month Defect Liability Periods.</p>
 
-      <div class="totals">
+      <section id="dlp-auth-bar" style="margin:16px 0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <input id="dlp-auth-email" type="email" placeholder="you@contractor.ie" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;min-width:210px;" />
+    <button type="button" id="dlp-auth-send" style="padding:8px 12px;border:0;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer;">Email sign-in link</button>
+    <button type="button" id="dlp-auth-out" style="display:none;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;cursor:pointer;">Sign out</button>
+    <span id="dlp-auth-status" style="font-size:0.9rem;color:#475569;">Guest mode (local browser only)</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button type="button" id="dlp-load-sample" style="padding:8px 12px;border:1px solid #0f172a;border-radius:6px;background:#f8fafc;color:#0f172a;cursor:pointer;">Load sample job</button>
+    <button type="button" id="dlp-cloud-sync" style="display:none;padding:8px 12px;border:0;border-radius:6px;background:#0369a1;color:#fff;cursor:pointer;">Load cloud contracts</button>
+  </div>
+</section>
+<div class="totals">
         <div class="stat"><small>Held</small><strong id="totHeld">—</strong></div>
         <div class="stat"><small>Due now</small><strong id="totDue">—</strong></div>
         <div class="stat"><small>Released</small><strong id="totRel">—</strong></div>
@@ -298,18 +310,7 @@
     Paddle.Checkout.open({ items: [{ priceId: DLP_PRICE_USD, quantity: 1 }], ...(window.currentUserId ? { customData: { user_id: window.currentUserId } } : {}) });
   });
 </script>
-<section id="dlp-auth-bar" style="margin:16px 0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-    <input id="dlp-auth-email" type="email" placeholder="you@contractor.ie" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;min-width:210px;" />
-    <button type="button" id="dlp-auth-send" style="padding:8px 12px;border:0;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer;">Email sign-in link</button>
-    <button type="button" id="dlp-auth-out" style="display:none;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;cursor:pointer;">Sign out</button>
-    <span id="dlp-auth-status" style="font-size:0.9rem;color:#475569;">Guest mode (local browser only)</span>
-  </div>
-  <div style="display:flex;gap:8px;align-items:center;">
-    <button type="button" id="dlp-load-sample" style="padding:8px 12px;border:1px solid #0f172a;border-radius:6px;background:#f8fafc;color:#0f172a;cursor:pointer;">Load sample job</button>
-    <button type="button" id="dlp-cloud-sync" style="display:none;padding:8px 12px;border:0;border-radius:6px;background:#0369a1;color:#fff;cursor:pointer;">Load cloud contracts</button>
-  </div>
-</section>
+
 <script type="module">
   import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
