@@ -293,11 +293,44 @@
     render();
   </script>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
-<section id="dlp-billing-box" style="margin:20px 0;padding:16px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;">
-  <h2 style="margin:0 0 8px;font-size:1.05rem;">Cloud Sync &amp; Automated -30d/-7d Reminders</h2>
-  <p style="margin:0 0 12px;font-size:0.95rem;color:#334155;">Local calculator stays free. Subscribe once Paddle account verification completes to unlock cloud backup and scheduled release alerts.</p>
-  <button type="button" id="dlp-buy-eur" style="margin-right:8px;padding:10px 14px;border:0;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer;">Subscribe &euro;29/mo</button>
-  <button type="button" id="dlp-buy-usd" style="padding:10px 14px;border:1px solid #0f172a;border-radius:6px;background:#fff;color:#0f172a;cursor:pointer;">Subscribe $29/mo</button>
+<section id="dlp-billing-box" style="margin:24px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+  <div style="padding:22px;border:1px solid #cbd5e1;border-radius:16px;background:#ffffff;display:flex;flex-direction:column;gap:12px;">
+    <div style="font-size:0.9rem;font-weight:600;color:#475569;">Free</div>
+    <div>
+      <div style="font-size:1.35rem;font-weight:700;color:#0f172a;">Local Ledger</div>
+      <div style="font-size:0.9rem;color:#64748b;margin-top:2px;">Try retention splits on one job.</div>
+    </div>
+    <button type="button" disabled style="width:100%;padding:10px 14px;border:1px solid #cbd5e1;border-radius:999px;background:#f8fafc;color:#64748b;font-weight:600;cursor:default;">Current free mode</button>
+    <div style="font-size:1.5rem;font-weight:700;color:#0f172a;">&euro;0 <span style="font-size:0.9rem;font-weight:400;color:#64748b;">/ month</span></div>
+    <ul style="margin:0;padding-left:18px;font-size:0.92rem;color:#334155;line-height:1.7;">
+      <li>Exact 5% / 10% Moiety 1 &amp; Moiety 2 math</li>
+      <li>6- and 12-month DLP end date clamping</li>
+      <li>1-page printable release claim PDFs</li>
+      <li>Saved in this browser only</li>
+    </ul>
+  </div>
+
+  <div style="padding:22px;border:2px solid #0284c7;border-radius:16px;background:#f0f9ff;display:flex;flex-direction:column;gap:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.9rem;font-weight:700;color:#0369a1;">Pro</span>
+      <span style="font-size:0.72rem;font-weight:700;letter-spacing:0.04em;color:#0369a1;background:#e0f2fe;padding:3px 8px;border-radius:999px;">CLOUD + ALERTS</span>
+    </div>
+    <div>
+      <div style="font-size:1.35rem;font-weight:700;color:#0f172a;">Multi-Job Tracker</div>
+      <div style="font-size:0.9rem;color:#475569;margin-top:2px;">Never miss a 6- or 12-month release date.</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" id="dlp-buy-eur" style="flex:1;padding:10px 12px;border:0;border-radius:999px;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;">Subscribe &euro;29/mo</button>
+      <button type="button" id="dlp-buy-usd" style="flex:1;padding:10px 12px;border:1px solid #0284c7;border-radius:999px;background:#fff;color:#0369a1;font-weight:600;cursor:pointer;">Subscribe $29/mo</button>
+    </div>
+    <div style="font-size:1.5rem;font-weight:700;color:#0f172a;">&euro;29 <span style="font-size:0.9rem;font-weight:400;color:#475569;">/ month (&dollar;29 USD)</span></div>
+    <ul style="margin:0;padding-left:18px;font-size:0.92rem;color:#1e293b;line-height:1.7;">
+      <li>Cloud backup across laptop &amp; phone</li>
+      <li>Automated -30d and -7d email reminders</li>
+      <li>Two-token client POST release approvals</li>
+      <li>Timestamped Moiety 1 &amp; Moiety 2 audit trail</li>
+    </ul>
+  </div>
 </section>
 <script>
   const DLP_PRICE_EUR = "pri_01mb2fvnmcxhkzp8rymekv8ydt";
