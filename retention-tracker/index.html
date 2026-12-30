@@ -298,5 +298,110 @@
     Paddle.Checkout.open({ items: [{ priceId: DLP_PRICE_USD, quantity: 1 }], ...(window.currentUserId ? { customData: { user_id: window.currentUserId } } : {}) });
   });
 </script>
+<section id="dlp-auth-bar" style="margin:16px 0;padding:12px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+    <input id="dlp-auth-email" type="email" placeholder="you@contractor.ie" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;min-width:210px;" />
+    <button type="button" id="dlp-auth-send" style="padding:8px 12px;border:0;border-radius:6px;background:#0f172a;color:#fff;cursor:pointer;">Email sign-in link</button>
+    <button type="button" id="dlp-auth-out" style="display:none;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:#fff;color:#0f172a;cursor:pointer;">Sign out</button>
+    <span id="dlp-auth-status" style="font-size:0.9rem;color:#475569;">Guest mode (local browser only)</span>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button type="button" id="dlp-load-sample" style="padding:8px 12px;border:1px solid #0f172a;border-radius:6px;background:#f8fafc;color:#0f172a;cursor:pointer;">Load sample job</button>
+    <button type="button" id="dlp-cloud-sync" style="display:none;padding:8px 12px;border:0;border-radius:6px;background:#0369a1;color:#fff;cursor:pointer;">Load cloud contracts</button>
+  </div>
+</section>
+<script type="module">
+  import { createClient } from "https://esm.sh";
+
+  const SUPABASE_URL = "https://supabase.co";
+  const SUPABASE_ANON_KEY = "PASTE_SUPABASE_PUBLISHABLE_KEY";
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  window.dlpSupabase = sb;
+
+  const statusEl = document.getElementById("dlp-auth-status");
+  const emailEl = document.getElementById("dlp-auth-email");
+  const sendBtn = document.getElementById("dlp-auth-send");
+  const outBtn = document.getElementById("dlp-auth-out");
+  const syncBtn = document.getElementById("dlp-cloud-sync");
+
+  async function refreshSession() {
+    const { data: { session } } = await sb.auth.getSession();
+    const user = session?.user ?? null;
+    window.currentUserId = user?.id ?? null;
+
+    if (!user) {
+      statusEl.textContent = "Guest mode (local browser only)";
+      outBtn.style.display = "none";
+      syncBtn.style.display = "none";
+      sendBtn.style.display = "inline-block";
+      emailEl.style.display = "inline-block";
+      return;
+    }
+
+    const { data: profile } = await sb
+      .from("profiles")
+      .select("dlp_plan_status")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const plan = profile?.dlp_plan_status ?? "free";
+    statusEl.textContent = `${user.email} · plan: ${plan}`;
+    outBtn.style.display = "inline-block";
+    syncBtn.style.display = plan === "active" ? "inline-block" : "none";
+    sendBtn.style.display = "none";
+    emailEl.style.display = "none";
+  }
+
+  sendBtn?.addEventListener("click", async () => {
+    const email = emailEl.value.trim();
+    if (!email) {
+      statusEl.textContent = "Enter your email first.";
+      return;
+    }
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo } });
+    statusEl.textContent = error ? error.message : "Sign-in link sent — check your inbox.";
+  });
+
+  outBtn?.addEventListener("click", async () => {
+    await sb.auth.signOut();
+    await refreshSession();
+  });
+
+  syncBtn?.addEventListener("click", async () => {
+    const { data, error } = await sb
+      .from("dlp_contracts")
+      .select("id, job_ref, client_name, client_email, currency, contract_minor, retention_bps, pc_date, dlp_months, first_released_at, second_released_at, pc_approve_token, dlp_approve_token")
+      .order("created_at", { ascending: false });
+    if (error) {
+      statusEl.textContent = error.message;
+      return;
+    }
+    window.dlpCloudContracts = data ?? [];
+    window.dispatchEvent(new CustomEvent("dlp:cloud-loaded", { detail: window.dlpCloudContracts }));
+    statusEl.textContent = `Synced ${window.dlpCloudContracts.length} cloud contract(s).`;
+  });
+
+  document.getElementById("dlp-load-sample")?.addEventListener("click", () => {
+    const setVal = (selector, val) => {
+      const el = document.querySelector(selector);
+      if (!el) return;
+      el.value = val;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    setVal('input[placeholder*="ELEC"]', "ELEC-2027-01");
+    setVal('input[placeholder*="Northside"]', "Northside Build Ltd");
+    setVal('input[type="email"]:not(#dlp-auth-email)', "qs@northside.ie");
+    setVal('input[placeholder*="60000"]', "60000.00");
+    setVal('input[type="date"]', "2026-09-01");
+    statusEl.textContent = "Sample values filled — click Add contract to preview M1 & M2.";
+  });
+
+  sb.auth.onAuthStateChange(() => {
+    refreshSession();
+  });
+  refreshSession();
+</script>
 </body>
 </html>
