@@ -292,10 +292,10 @@
     Paddle.Initialize({ token: "live_3f77a4bd87964ca9b31a82c5be9" });
   }
   document.getElementById("dlp-buy-eur")?.addEventListener("click", () => {
-    Paddle.Checkout.open({ items: [{ priceId: DLP_PRICE_EUR, quantity: 1 }] });
+    Paddle.Checkout.open({ items: [{ priceId: DLP_PRICE_EUR, quantity: 1 }], ...(window.currentUserId ? { customData: { user_id: window.currentUserId } } : {}) });
   });
   document.getElementById("dlp-buy-usd")?.addEventListener("click", () => {
-    Paddle.Checkout.open({ items: [{ priceId: DLP_PRICE_USD, quantity: 1 }] });
+    Paddle.Checkout.open({ items: [{ priceId: DLP_PRICE_USD, quantity: 1 }], ...(window.currentUserId ? { customData: { user_id: window.currentUserId } } : {}) });
   });
 </script>
 </body>
