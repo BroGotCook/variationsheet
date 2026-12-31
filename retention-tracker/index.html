@@ -449,8 +449,8 @@
       .order("created_at", { ascending: false });
     if (error) {
       const waitMatch = error.message.match(/after\s+(\d+)\s+second/i);
-          if (waitMatch) {
-            startOtpCooldown(Number(waitMatch[1]));
+          if (waitMatch || /rate limit/i.test(error.message)) {
+            startOtpCooldown(waitMatch ? Number(waitMatch[1]) : 60);
           } else {
             statusEl.textContent = error.message;
           }
