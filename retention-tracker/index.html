@@ -402,7 +402,31 @@
     emailEl.style.display = "none";
   }
 
-  sendBtn?.addEventListener("click", async () => {
+        let otpCooldownTimer = null;
+      function startOtpCooldown(seconds) {
+        let left = Math.max(1, Math.ceil(Number(seconds) || 60));
+        if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+        sendBtn.disabled = true;
+        const render = () => {
+          statusEl.textContent = `Wait ${left}s before requesting another sign-in link.`;
+          sendBtn.textContent = `Wait ${left}s`;
+        };
+        render();
+        otpCooldownTimer = setInterval(() => {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(otpCooldownTimer);
+            otpCooldownTimer = null;
+            sendBtn.disabled = false;
+            sendBtn.textContent = "Email sign-in link";
+            statusEl.textContent = "Ready to send a new sign-in link.";
+            return;
+          }
+          render();
+        }, 1000);
+      }
+
+      sendBtn?.addEventListener("click", async () => {
     const email = emailEl.value.trim();
     if (!email) {
       statusEl.textContent = "Enter your email first.";
@@ -424,7 +448,12 @@
       .select("id, job_ref, client_name, client_email, currency, contract_minor, retention_bps, pc_date, dlp_months, first_released_at, second_released_at, pc_approve_token, dlp_approve_token")
       .order("created_at", { ascending: false });
     if (error) {
-      statusEl.textContent = error.message;
+      const waitMatch = error.message.match(/after\s+(\d+)\s+second/i);
+          if (waitMatch) {
+            startOtpCooldown(Number(waitMatch[1]));
+          } else {
+            statusEl.textContent = error.message;
+          }
       return;
     }
     window.dlpCloudContracts = data ?? [];
